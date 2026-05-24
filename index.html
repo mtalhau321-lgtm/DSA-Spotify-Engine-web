@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>DSA Spotify Engine (Web)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">●</div>
+        <div>
+          <div class="title">DSA Spotify</div>
+          <div class="subtitle">Playlist Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="library">Library</button>
+        <button class="nav-btn" data-tab="queue">Queue</button>
+        <button class="nav-btn" data-tab="history">Recently Played</button>
+        <button class="nav-btn" data-tab="avl">AVL (A–Z + Search)</button>
+        <button class="nav-btn" data-tab="heap">Heap (Top Rated)</button>
+        <button class="nav-btn" data-tab="graph">Genre Graph (BFS/DFS)</button>
+      </nav>
+
+      <div class="card">
+        <div class="card-title">Add Song</div>
+
+        <form id="addSongForm" autocomplete="off">
+          <label>Song Name
+            <input id="songName" required maxlength="60" placeholder="e.g., Tum Hi Ho" />
+          </label>
+
+          <label>Artist
+            <input id="artistName" required maxlength="60" placeholder="e.g., Arijit Singh" />
+          </label>
+
+          <label>Genre
+            <input id="genre" required maxlength="30" placeholder="e.g., Romantic" />
+          </label>
+
+          <div class="row">
+            <label>Duration (sec)
+              <input id="duration" type="number" min="30" max="1200" required value="210" />
+            </label>
+            <label>Rating (0–5)
+              <input id="rating" type="number" min="0" max="5" step="0.1" required value="4.5" />
+            </label>
+          </div>
+
+          <button class="primary" type="submit">Add (DLL + AVL + Heap)</button>
+          <div class="hint">
+            This inserts into: Doubly Linked List, AVL Tree, Max Heap, Library.
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="searchWrap">
+          <input id="searchInput" class="search" placeholder="Search (playlist view)..." />
+        </div>
+
+        <div class="chip">
+          <span class="dot"></span>
+          Full DSA Mode
+        </div>
+      </header>
+
+      <section class="nowPlaying">
+        <div class="np-left">
+          <div class="cover"></div>
+          <div class="np-meta">
+            <div class="np-title" id="npTitle">Nothing playing</div>
+            <div class="np-artist" id="npArtist">—</div>
+            <div class="np-extra" id="npExtra">Add songs to start</div>
+          </div>
+        </div>
+
+        <div class="np-controls">
+          <button id="prevBtn" class="control">Prev</button>
+          <button id="playBtn" class="control primary">Play</button>
+          <button id="nextBtn" class="control">Next</button>
+          <button id="playQueueBtn" class="control ghost">Play from Queue</button>
+        </div>
+      </section>
+
+      <section class="content">
+        <!-- Library / DLL -->
+        <div class="panel" id="panel-library">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Library / Playlist</div>
+              <div class="panel-subtitle">Doubly Linked List navigation</div>
+            </div>
+            <div class="panel-actions">
+              <button id="randomToQueueBtn" class="ghost">Pick Random → Queue</button>
+            </div>
+          </div>
+          <div class="list" id="libraryList"></div>
+        </div>
+
+        <!-- Queue -->
+        <div class="panel hidden" id="panel-queue">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Queue</div>
+              <div class="panel-subtitle">FIFO upcoming songs</div>
+            </div>
+            <div class="panel-actions">
+              <button id="clearQueueBtn" class="ghost danger">Clear Queue</button>
+            </div>
+          </div>
+          <div class="list" id="queueList"></div>
+        </div>
+
+        <!-- History -->
+        <div class="panel hidden" id="panel-history">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Recently Played</div>
+              <div class="panel-subtitle">Stack (LIFO)</div>
+            </div>
+            <div class="panel-actions">
+              <button id="clearHistoryBtn" class="ghost danger">Clear History</button>
+            </div>
+          </div>
+          <div class="list" id="historyList"></div>
+        </div>
+
+        <!-- AVL -->
+        <div class="panel hidden" id="panel-avl">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">AVL Tree</div>
+              <div class="panel-subtitle">A–Z (in-order) + Binary search by name</div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="grid2">
+              <div class="card2">
+                <div class="card2-title">Binary Search (AVL)</div>
+                <div class="row2">
+                  <input id="avlSearchInput" placeholder="Exact song name (e.g., Tum Hi Ho)" />
+                  <button id="avlSearchBtn" class="action">Search</button>
+                </div>
+                <div id="avlSearchResult" class="small" style="margin-top:10px;"></div>
+              </div>
+
+              <div class="card2">
+                <div class="card2-title">AVL In-Order (A–Z)</div>
+                <div class="small">Sorted view updates as you add songs.</div>
+              </div>
+            </div>
+
+            <div class="list" id="avlList"></div>
+          </div>
+        </div>
+
+        <!-- Heap -->
+        <div class="panel hidden" id="panel-heap">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Max Heap</div>
+              <div class="panel-subtitle">Top-rated recommendation</div>
+            </div>
+            <div class="panel-actions">
+              <button id="refreshHeapBtn" class="ghost">Refresh</button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="card2">
+              <div class="card2-title">Top Recommendation</div>
+              <div id="heapTop" class="big"></div>
+              <div id="heapTopMeta" class="small"></div>
+            </div>
+
+            <div class="list" id="heapList"></div>
+          </div>
+        </div>
+
+        <!-- Graph -->
+        <div class="panel hidden" id="panel-graph">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Genre Graph</div>
+              <div class="panel-subtitle">BFS / DFS traversal</div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="grid2">
+              <div class="card2">
+                <div class="card2-title">Traversal</div>
+                <div class="row2">
+                  <select id="graphStart"></select>
+                  <button id="bfsBtn" class="action">BFS</button>
+                  <button id="dfsBtn" class="action">DFS</button>
+                </div>
+                <div id="graphResult" class="small" style="margin-top:10px;"></div>
+              </div>
+
+              <div class="card2">
+                <div class="card2-title">Connections</div>
+                <div id="graphEdges" class="small"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        <div class="small">DLL + Queue + Stack + AVL + Heap + Graph implemented in JavaScript.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
